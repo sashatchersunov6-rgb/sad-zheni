@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Сад Жени: Ранчо растений</title>
+<style>
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --orange: #ff7800; --green: #27ae60; --dgreen: #1f5a35; --cream: #fff8ea; --cols: 3; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: Manrope, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #2c2a24; user-select: none; -webkit-user-select: none; touch-action: manipulation; background: #3e7442; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+img { -webkit-user-drag: none; pointer-events: none; }
+.hidden { display: none !important; }
+#app { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto auto; justify-items: center; gap: 6px; padding: calc(8px + var(--sat)) 8px calc(8px + var(--sab)); background: #6fae58 url('ui_bg_v.webp') center / cover no-repeat; }
+#app > * { width: 100%; max-width: 560px; min-width: 0; }
+#top { display: flex; align-items: center; gap: 6px; }
+.grow { flex: 1; }
+.pill { display: flex; align-items: center; gap: 5px; height: 42px; padding: 0 13px 0 5px; border-radius: 21px; background: var(--cream); box-shadow: 0 3px 0 rgba(0,0,0,.2); font-size: 20px; font-weight: 900; }
+.pill i { width: 32px; height: 32px; background: url('ui_coin.webp') center / contain no-repeat; }
+#starsBtn i { background-image: url('ui_star.webp'); }
+.pill.bump { animation: pop .3s ease; }
+#rain { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 5; height: 26px; padding: 0 10px; border-radius: 15px; background: #4f8fd6; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rnd { height: 40px; min-width: 40px; border-radius: 20px; background: var(--cream) center / 28px no-repeat; box-shadow: 0 2px 0 rgba(0,0,0,.2); font-weight: 900; font-size: 18px; }
+#albumBtn { white-space: nowrap; padding: 0 10px; font-size: 13px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+#top > .pill, #sndBtn, #helpBtn { flex: none; }
+#sndBtn { background-image: url('ui_sound.webp'); } #sndBtn.off { filter: grayscale(1); opacity: .6; }
+/* Женя в окошке */
+#stage { display: grid; grid-template-columns: 31% 1fr; gap: 8px; align-items: stretch; }
+#zhWin { position: relative; height: 0; padding-top: 133.33%; box-sizing: content-box; border-radius: 16px; overflow: hidden; background: #d8c39a url('z_poster.jpg') center / cover; border: 5px solid #b9804a; box-shadow: 0 0 0 2px #7a4d25, 0 5px 0 2px rgba(0,0,0,.25), inset 0 0 0 2px #e9c592; }
+#zhWin video, #zhPoster { position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; }
+#zhIdle { opacity: 0; } #zhIdle.on { opacity: 1; }
+#zhAct { opacity: 0; transition: opacity .18s; } #zhAct.on { opacity: 1; }
+#zhName { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px; background: linear-gradient(transparent, rgba(40,25,10,.78)); color: #fff; text-align: center; line-height: 1.1; }
+#zhName { padding: 10px 2px 2px; } #zhName b { display: block; font-size: 12px; } #zhName span { display: none; font-size: 10px; font-weight: 800; color: #ffd98a; text-transform: uppercase; letter-spacing: .4px; }
+#zhWin.joy { animation: joy .5s ease; }
+@keyframes joy { 30% { transform: scale(1.05) rotate(-1.5deg); } 60% { transform: scale(1.03) rotate(1deg); } }
+#side { display: flex; flex-direction: column; gap: 6px; min-width: 0; justify-content: center; }
+#zhSay { position: relative; background: var(--cream); border-radius: 14px; padding: 8px 12px; font-size: 14px; font-weight: 800; line-height: 1.25; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+#zhSay::before { content: ''; position: absolute; left: -7px; top: 16px; border: 8px solid transparent; border-right-color: var(--cream); border-left: 0; }
+#zhSay.pop { animation: pop .35s ease; }
+#order { display: flex; align-items: center; gap: 8px; text-align: left; background: #fff; border-radius: 14px; padding: 6px 8px; box-shadow: 0 3px 0 rgba(0,0,0,.18); border: 2px solid #e6d3a6; }
+#order i { width: 34px; height: 44px; flex: none; background: url('ui_clip.webp') center / contain no-repeat; }
+#orderMain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } #orderT { font-size: 13px; line-height: 1.15; }
+#order .bar { height: 9px; border-radius: 5px; background: #eadfc4; overflow: hidden; display: block; } #order .bar em { display: block; height: 100%; width: 0; background: linear-gradient(#7be08f, #2fae5a); border-radius: 5px; transition: width .3s; }
+#order small { font-size: 11px; font-weight: 800; color: #7a6a50; }
+#orderR { flex: none; display: flex; align-items: center; gap: 2px; font-weight: 900; font-size: 15px; } #orderR u { width: 24px; height: 24px; background: url('ui_star.webp') center / contain no-repeat; }
+#order.done { background: linear-gradient(#fff6c9, #ffe07a); border-color: #ffb21c; animation: pulse 1s infinite; } #order.done .bar { display: none; } #order.done small { color: #8a5a00; font-size: 13px; }
+#nurBtn { display: flex; align-items: center; gap: 8px; text-align: left; height: 46px; padding: 0 10px 0 6px; border-radius: 14px; background: linear-gradient(#6fd08a, #2fa35a); color: #fff; box-shadow: 0 3px 0 #1c7a3e; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+#nurBtn i { width: 40px; height: 36px; flex: none; background: url('ui_nursery.webp') center / contain no-repeat; }
+#nurBtn b { display: block; font-size: 15px; line-height: 1.1; } #nurBtn small { font-size: 11px; font-weight: 800; opacity: .95; }
+#nurBtn.hot { animation: pulse 1s infinite; background: linear-gradient(#ffb04d, #ff7d0a); box-shadow: 0 3px 0 #c95a00; }
+/* грядки */
+#gardenWrap { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; align-self: stretch; }
+#garden { display: grid; grid-template-columns: repeat(var(--cols), var(--bed)); grid-auto-rows: calc(var(--bed) * .9); gap: 2px 6px; padding: 4px; }
+.bed { position: relative; background: url('ui_bed.webp') center bottom / 100% auto no-repeat; filter: drop-shadow(0 4px 3px rgba(0,0,0,.28)); }
+.bed.can::after { content: '+'; position: absolute; left: 24%; right: 24%; top: 14%; height: 52%; border-radius: 12px; border: 3px dashed rgba(255,255,255,.8); display: grid; place-items: center; font-size: calc(var(--bed) * .3); font-weight: 900; color: rgba(255,255,255,.9); animation: pulse 1.2s infinite; }
+.bed .pl { position: absolute; left: 12%; right: 12%; bottom: 27%; height: 92%; background: bottom center / contain no-repeat; transform-origin: 50% 100%; transition: transform .6s; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); pointer-events: none; z-index: 2; }
+.bed.grow .pl { filter: saturate(.85) drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+.bed.ready .pl { animation: ripe 1s ease-in-out infinite; }
+.bed.ready::before { content: ''; position: absolute; left: 10%; right: 10%; top: 8%; bottom: 22%; border-radius: 40%; background: radial-gradient(rgba(255, 236, 130, .95), rgba(255, 226, 122, 0) 70%); animation: glow .8s infinite alternate; z-index: 1; pointer-events: none; }
+.bed .tm { position: absolute; left: 14%; right: 14%; bottom: 5%; height: 15px; border-radius: 8px; background: rgba(40,25,10,.7); overflow: hidden; z-index: 3; box-shadow: 0 0 0 1.5px rgba(255,255,255,.5); }
+.bed .tm i { position: absolute; inset: 0; width: 0; background: linear-gradient(#7be08f, #2fae5a); border-radius: 8px; }
+.bed .tm b { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 15px; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.6); }
+.bed .multi { position: absolute; top: 2%; right: 6%; width: 20px; height: 20px; border-radius: 50%; background: #2fae5a; color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center; z-index: 3; box-shadow: 0 0 0 2px #fff; }
+.bed.more { background-image: url('ui_bed_lock.webp'); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 3%; }
+.bed.more span { background: rgba(40,25,10,.78); color: #fff; font-weight: 900; font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; box-shadow: 0 0 0 1.5px rgba(255,255,255,.5); }
+.bed.more.ok { animation: pulse 1.2s infinite; } .bed.more.ok span { background: var(--orange); }
+.bed.dig .pl { filter: sepia(1) hue-rotate(-40deg) saturate(2); }
+@keyframes ripe { 50% { transform: scale(1.07, .95); } }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+@keyframes glow { to { opacity: .4; } }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+#seeds { display: flex; gap: 6px; min-height: 62px; overflow-x: auto; scrollbar-width: none; padding: 2px; touch-action: pan-x; }
+#seeds::-webkit-scrollbar { display: none; }
+.sd { position: relative; flex: none; width: 60px; height: 58px; border-radius: 14px; background: var(--cream); box-shadow: 0 3px 0 rgba(0,0,0,.18); border-bottom: 5px solid var(--rc, #8d9aa5); display: grid; place-items: center; }
+.sd img { width: 44px; height: 44px; object-fit: contain; }
+.sd em { position: absolute; right: -3px; top: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--dgreen); color: #fff; font-size: 12px; font-weight: 900; font-style: normal; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+.sd.sel { box-shadow: 0 0 0 4px var(--orange), 0 3px 0 4px rgba(0,0,0,.18); transform: translateY(-2px); }
+.sd.tool { font-size: 28px; border-bottom-color: #b7a37c; } .sd.tool.sel { background: #ffd9c9; }
+#seedsEmpty { align-self: center; color: #fff; font-weight: 800; font-size: 14px; text-shadow: 0 1px 0 rgba(0,0,0,.4); padding-left: 6px; }
+#bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.big { height: 64px; border-radius: 18px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: linear-gradient(#58c4f5, #2f95d8); color: #fff; box-shadow: 0 4px 0 #1c6ea8; text-align: left; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.big i { width: 46px; height: 46px; flex: none; background: url('ui_seedbox.webp') center / contain no-repeat; }
+.big b { display: block; font-size: 17px; line-height: 1.1; } .big small { font-size: 12px; font-weight: 700; opacity: .95; }
+.big.sell { background: linear-gradient(#ffa13b, #ff7800); box-shadow: 0 4px 0 #c95a00; } .big.sell i { background-image: url('ui_basket.webp'); }
+.big.sell.empty { filter: grayscale(.7); opacity: .75; }
+.big.hot { animation: pulse 1s infinite; }
+.sheet { position: fixed; inset: 0; z-index: 30; background: rgba(25,35,20,.55); display: flex; align-items: flex-end; justify-content: center; }
+.panel { width: 100%; max-width: 520px; max-height: 92%; background: var(--cream); border-radius: 22px 22px 0 0; padding: 12px 12px calc(12px + var(--sab)); display: flex; flex-direction: column; gap: 8px; animation: up .25s ease; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.head { display: flex; align-items: center; gap: 8px; } .head > div:first-child { flex: 1; } .head b { font-size: 20px; display: block; } .head small { color: #6f6250; font-weight: 700; }
+#shopCoins { font-weight: 900; font-size: 17px; padding: 4px 10px 4px 30px; border-radius: 16px; background: #f3e6c8 url('ui_coin.webp') 4px center / 22px no-repeat; }
+.x { width: 38px; height: 38px; border-radius: 50%; background: #f3e6c8; font-weight: 900; }
+#shopList, #albumList { overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px; }
+.card { position: relative; border-radius: 16px; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.12); border: 3px solid var(--rc); padding: 6px 8px 8px; display: grid; grid-template-columns: 54px 1fr; gap: 2px 6px; align-items: center; text-align: left; }
+.card img { width: 54px; height: 54px; object-fit: contain; grid-row: span 2; }
+.card b { font-size: 14px; line-height: 1.1; } .card .rar { font-size: 10px; font-weight: 900; color: var(--rc); text-transform: uppercase; letter-spacing: .3px; }
+.card .info { grid-column: 1 / 3; font-size: 11px; color: #6f6250; font-weight: 700; line-height: 1.25; }
+.card .buy { grid-column: 1 / 3; height: 34px; border-radius: 10px; background: linear-gradient(#4fd17c, #22a052); color: #fff; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 0 #17773a; }
+.card .buy::before { content: ''; width: 18px; height: 18px; background: url('ui_coin.webp') center / contain no-repeat; }
+.card.poor .buy { background: #c9c2b2; box-shadow: 0 3px 0 #9d9686; }
+.card.out { opacity: .55; filter: grayscale(.6); } .card.out .buy { background: #c9c2b2; box-shadow: none; } .card.out .buy::before { display: none; }
+.card .left { position: absolute; top: -6px; right: -4px; padding: 1px 7px; border-radius: 10px; background: var(--dgreen); color: #fff; font-size: 11px; font-weight: 900; }
+.card.al { grid-template-columns: 54px 1fr; } .card.al.unk img { filter: brightness(0) opacity(.2); } .card .marks { display: flex; gap: 4px; font-size: 11px; font-weight: 900; } .card .marks span { padding: 1px 6px; border-radius: 8px; background: #eee3c8; color: #a59a80; } .card .marks .on.g { background: #ffd23f; color: #6b4a00; } .card .marks .on.r { background: linear-gradient(90deg, #ff6b6b, #ffd23f, #4fd17c, #4fb3ff, #b07cff); color: #fff; }
+.btn { height: 48px; border-radius: 14px; font-weight: 900; font-size: 16px; background: #f3e6c8; box-shadow: 0 3px 0 rgba(0,0,0,.15); display: grid; place-items: center; text-decoration: none; color: inherit; flex: none; padding: 0 12px; text-align: center; }
+.btn.main { background: linear-gradient(#ffa13b, #ff7800); color: #fff; box-shadow: 0 4px 0 #c95a00; font-size: 19px; height: 54px; }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.float { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 22px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 8px rgba(0,0,0,.3); white-space: nowrap; }
+.flyer { position: absolute; width: 48px; height: 48px; margin: -24px; background: center / contain no-repeat; }
+.flyer.gold { filter: sepia(1) saturate(4) brightness(1.2) drop-shadow(0 0 6px #ffd23f); } .flyer.rainbow { animation: hue 1s linear infinite; filter: saturate(2) drop-shadow(0 0 8px #fff); }
+@keyframes hue { to { filter: hue-rotate(360deg) saturate(2) drop-shadow(0 0 8px #fff); } }
+.spark { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: radial-gradient(#fff 0, #ffe27a 40%, rgba(255,180,0,0) 70%); }
+#toasts { position: fixed; left: 0; right: 0; top: calc(120px + var(--sat)); z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { max-width: 90%; padding: 8px 14px; border-radius: 14px; background: rgba(40,32,20,.9); color: #fff; font-weight: 800; font-size: 14px; text-align: center; animation: toast 3s forwards; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#hand { position: fixed; z-index: 60; font-size: 46px; pointer-events: none; margin: 0 0 0 -14px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); animation: tap 1s infinite; }
+@keyframes tap { 50% { transform: translate(4px, 8px) scale(.9); } }
+#rainFx { position: fixed; inset: 0; z-index: 20; pointer-events: none; background: repeating-linear-gradient(100deg, transparent 0 14px, rgba(190,225,255,.35) 14px 15px), rgba(40,80,140,.12); background-size: 60px 60px, auto; animation: rain .35s linear infinite; }
+@keyframes rain { to { background-position: -12px 60px, 0 0; } }
+#dlg { position: fixed; inset: 0; z-index: 70; background: rgba(25,35,20,.55); display: flex; align-items: center; justify-content: center; padding: 14px; }
+#dlgBox { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; background: var(--cream); border-radius: 22px; padding: 16px; text-align: center; animation: pop .3s ease; touch-action: pan-y; }
+#dlgTitle { display: block; font-size: 21px; color: var(--dgreen); margin-bottom: 6px; } #dlgBody { font-size: 15px; line-height: 1.4; }
+#dlgBody .steps { text-align: left; display: grid; gap: 8px; } #dlgBody .steps div { display: flex; gap: 8px; align-items: center; } #dlgBody .steps b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; }
+#dlgBody img { width: 96px; height: 96px; object-fit: contain; }
+#dlgBtns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+#seedsEmpty { background: rgba(40,25,10,.55); border-radius: 12px; padding: 6px 12px; }
+/* питомник */
+.panel.nur { max-width: 900px; }
+#nurStars { font-weight: 900; font-size: 17px; padding: 4px 10px 4px 30px; border-radius: 16px; background: #f3e6c8 url('ui_star.webp') 4px center / 22px no-repeat; }
+#nurBody { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+#scene { flex: none; display: flex; justify-content: center; }
+#sceneIn { position: relative; width: min(100%, 36vh); aspect-ratio: 2 / 3; background: url('s_scene_bg.webp') center / cover; border-radius: 16px; overflow: hidden; }
+.obj { position: absolute; transform: translate(-50%, -100%); pointer-events: none; } .obj img { width: 100%; display: block; }
+.obj.new { animation: appear .9s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes appear { from { transform: translate(-50%, -100%) scale(.2); opacity: 0; } }
+.spot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: var(--orange); border: 3px solid #fff; color: #fff; font-size: 26px; font-weight: 900; display: grid; place-items: center; animation: pulse 1s infinite; box-shadow: 0 3px 8px rgba(0,0,0,.4); z-index: 900; }
+#nurSide { display: flex; flex-direction: column; gap: 8px; }
+#buildCard { background: #fff; border: 3px solid #ffb21c; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+#buildCard b { font-size: 18px; } #buildCard span { font-size: 14px; color: #5d5140; font-weight: 700; }
+#buildCard .btn.main { display: flex; align-items: center; justify-content: center; gap: 6px; } #buildCard .btn.main u { width: 26px; height: 26px; background: url('ui_star.webp') center / contain no-repeat; }
+#buildCard .btn.off { filter: grayscale(.8); opacity: .7; }
+#bonusList { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: #3d6b45; } #bonusList div::before { content: '✓ '; font-weight: 900; }
+/* широкий экран: Женя крупно слева */
+@media (min-width: 860px), (orientation: landscape) and (max-height: 560px) {
+  #app { background-image: url('ui_bg_h.webp'); grid-template-columns: var(--left) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; column-gap: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); --left: clamp(190px, 24vw, 330px); }
+  #app > * { max-width: none; }
+  #stage { grid-column: 1; grid-row: 1 / 5; grid-template-columns: 1fr; align-content: center; gap: 10px; }
+  #zhBox { width: min(100%, 46vh); justify-self: center; } #zhWin { border-width: 7px; border-radius: 22px; }
+  #zhName { padding: 14px 6px 5px; } #zhName b { font-size: 20px; } #zhName span { display: block; font-size: 12px; }
+  #zhSay { font-size: 16px; } #zhSay::before { left: 50%; top: -8px; margin-left: -8px; border: 8px solid transparent; border-bottom-color: var(--cream); border-top: 0; }
+  #orderT { font-size: 15px; } #nurBtn { height: 54px; } #nurBtn b { font-size: 17px; }
+  #top { grid-column: 2; grid-row: 1; } #gardenWrap { grid-column: 2; grid-row: 2; } #seeds { grid-column: 2; grid-row: 3; justify-content: center; } #bar { grid-column: 2; grid-row: 4; max-width: 620px !important; justify-self: center; }
+  #seeds > .tool { margin-left: 12px !important; }
+  #toasts { top: 70px; }
+  #nurBody { flex-direction: row; overflow: hidden; } #scene { flex: 1; min-width: 0; } #sceneIn { width: auto; height: min(70vh, 640px); } #nurSide { width: 320px; flex: none; overflow-y: auto; }
+  .sheet { align-items: center; } .panel { border-radius: 22px; max-width: 760px; } #shopList, #albumList { grid-template-columns: repeat(3, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #app { --left: 190px; gap: 4px; } #zhBox { width: min(100%, 27vh); } #zhName { padding: 8px 4px 2px; } #zhName b { font-size: 12px; } #zhName span { display: none; } #stage { gap: 4px; } #zhSay { font-size: 12px; padding: 5px 8px; } #orderT { font-size: 12px; } #order i { display: none; } #nurBtn { height: 40px; } #nurBtn b { font-size: 13px; }
+  .big { height: 50px; } .big i { width: 34px; height: 34px; } .big b { font-size: 14px; } #seeds { min-height: 50px; } .sd { width: 50px; height: 48px; } .sd img { width: 36px; height: 36px; }
+  .pill { height: 36px; font-size: 16px; } .rnd { height: 34px; min-width: 34px; }
+  #sceneIn { height: 62vh; } #nurSide { width: 260px; }
+}
+@media (max-width: 380px) { .big { padding: 0 8px; gap: 6px; } .big i { width: 38px; height: 38px; } .big b { font-size: 15px; } .big small { font-size: 11px; } #zhSay { font-size: 13px; padding: 6px 9px; } .pill { font-size: 17px; } }
+@media (max-width: 340px) { #stage { grid-template-columns: 27% 1fr; } #nurBtn { height: 38px; } #nurBtn b { font-size: 13px; } #order i { display: none; } .pill { padding-right: 9px; } }
+.big span { min-width: 0; } .big b, .big small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+@media (max-width: 430px) { .big b { font-size: 15px; } .big i { width: 38px; height: 38px; } .big { padding: 0 8px; gap: 6px; } }
+@media (max-width: 340px) { .big i { width: 30px; height: 30px; } .big b { font-size: 14px; } }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="coins" class="pill"><i></i><b id="coinN">0</b></div>
+    <button id="starsBtn" class="pill"><i></i><b id="starN">0</b></button>
+    <span class="grow"></span>
+    <button id="albumBtn" class="rnd"><span id="rankN">Новичок</span></button>
+    <button id="sndBtn" class="rnd" aria-label="Звук"></button>
+    <button id="helpBtn" class="rnd" aria-label="Как играть">?</button>
+  </header>
+  <aside id="stage">
+    <div id="zhBox"><div id="zhWin">
+      <img id="zhPoster" src="z_poster.jpg" alt="Женя">
+      <video id="zhIdle" muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto"></video>
+      <video id="zhAct" muted playsinline webkit-playsinline disablepictureinpicture preload="none"></video>
+      <div id="zhName"><b>Женя</b><span>Ранчо растений</span></div>
+    </div></div>
+    <div id="side">
+      <div id="zhSay"></div>
+      <button id="order" class="hidden"><i></i><span id="orderMain"><b id="orderT"></b><span class="bar"><em id="orderBar"></em></span><small id="orderN"></small></span><span id="orderR">+1<u></u></span></button>
+      <button id="nurBtn" class="hidden"><i></i><span><b>Питомник</b><small id="nurT"></small></span></button>
+    </div>
+  </aside>
+  <main id="gardenWrap"><div id="rain" class="hidden">🌧 Дождь: рост ×2 · <b id="rainT"></b></div><div id="garden"></div></main>
+  <div id="seeds"></div>
+  <footer id="bar">
+    <button id="shopBtn" class="big"><i></i><span><b>Лавка семян</b><small id="shopT"></small></span></button>
+    <button id="sellBtn" class="big sell"><i></i><span><b>Продать</b><small id="sellT">корзина пуста</small></span></button>
+  </footer>
+</div>
+<section id="shop" class="sheet hidden"><div class="panel"><div class="head"><div><b>Лавка семян</b><small id="shopT2"></small></div><div id="shopCoins"></div><button class="x" data-close="shop">✕</button></div><div id="shopList"></div><button class="btn main" data-close="shop">В сад</button></div></section>
+<section id="album" class="sheet hidden"><div class="panel"><div class="head"><div><b>Альбом садовода</b><small id="albumSub"></small></div><button class="x" data-close="album">✕</button></div><div id="albumList"></div><a class="btn" href="https://plantranch.ru/" target="_blank" rel="noopener">Эти растения — в настоящем питомнике</a></div></section>
+<section id="nursery" class="sheet hidden"><div class="panel nur">
+  <div class="head"><div><b>Питомник</b><small id="nurSub"></small></div><div id="nurStars"></div><button class="x" data-close="nursery">✕</button></div>
+  <div id="nurBody"><div id="scene"><div id="sceneIn"></div></div><div id="nurSide"><div id="buildCard"></div><div id="bonusList"></div><a class="btn" href="https://plantranch.ru/" target="_blank" rel="noopener">Настоящий питомник в Медовке</a></div></div>
+</div></section>
+<div id="rainFx" class="hidden"></div>
+<div id="fx"></div>
+<div id="toasts"></div>
+<div id="hand" class="hidden">👆</div>
+<div id="dlg" class="hidden"><div id="dlgBox"><b id="dlgTitle"></b><div id="dlgBody"></div><div id="dlgBtns"></div></div></div>
+<script>
+// «Сад Жени» (по мотивам Grow a Garden): купил семена — посадил — продал. Без DOM.
+(function (root) {
+  const RAR = { c: { name: 'Обычное', color: '#8d9aa5' }, u: { name: 'Необычное', color: '#3bb273' }, r: { name: 'Редкое', color: '#3d8bf2' }, e: { name: 'Эпическое', color: '#a25bf0' }, l: { name: 'Легендарное', color: '#ff9d1c' }, m: { name: 'Мифическое', color: '#ff4d6d' } };
+  // price — цена семечка, grow — секунд до урожая, value — цена урожая, multi — секунд до нового урожая (растёт много раз)
+  const SEEDS = [
+    { id: 'strawberry', name: 'Клубника', rar: 'c', price: 10, grow: 12, value: 20, young: 'strawberry_leaf', stock: [1, 5, 9], fact: 'С ягод когда-то началось увлечение Жени садом.' },
+    { id: 'chrys', name: 'Хризантема', rar: 'c', price: 30, grow: 25, value: 52, stock: [1, 3, 6], fact: 'Хризантема мультифлора сама растёт шаром.' },
+    { id: 'raspberry', name: 'Малина', rar: 'u', price: 90, grow: 45, value: 34, multi: 25, young: 'raspberry_leaf', stock: [1, 2, 4], fact: 'Малина плодоносит на прошлогодних побегах.' },
+    { id: 'peony', name: 'Пион', rar: 'u', price: 180, grow: 60, value: 330, stock: [.9, 1, 3], fact: 'Пион может цвести на одном месте десятки лет.' },
+    { id: 'spirea', name: 'Спирея', rar: 'r', price: 450, grow: 90, value: 140, multi: 45, stock: [.6, 1, 3], fact: 'Спирея цветёт шапками и почти не требует ухода.' },
+    { id: 'hydrangea', name: 'Гортензия', rar: 'r', price: 900, grow: 120, value: 1700, young: 'hydrangea_young', stock: [.5, 1, 2], fact: 'Гортензия любит влажную почву и полутень.' },
+    { id: 'thuja', name: 'Туя «Смарагд»', rar: 'e', price: 2500, grow: 180, value: 700, multi: 70, young: 'thuja_young', stock: [.35, 1, 2], fact: 'Узкая колонна, хвоя изумрудная и зимой.' },
+    { id: 'juniper', name: 'Можжевельник', rar: 'e', price: 6000, grow: 240, value: 12000, stock: [.25, 1, 2], fact: 'Можжевельник пахнет лесом и живёт очень долго.' },
+    { id: 'spruce', name: 'Голубая ель', rar: 'l', price: 15000, grow: 300, value: 4200, multi: 100, stock: [.15, 1, 1], fact: 'Серебристо-голубая хвоя и отличная зимостойкость.' },
+    { id: 'magnolia', name: 'Магнолия', rar: 'l', price: 40000, grow: 420, value: 85000, stock: [.1, 1, 1], fact: 'Магнолия цветёт до появления листьев.' },
+    { id: 'maple', name: 'Клён-красавец', rar: 'm', price: 120000, grow: 600, value: 36000, multi: 150, stock: [.05, 1, 1], fact: 'Осенью клён горит красным и золотым.' },
+  ];
+  const byId = {}; SEEDS.forEach(s => byId[s.id] = s);
+  const MUT = { gold: { name: 'Золотой', k: 20, p: 1 / 60 }, rainbow: { name: 'Радужный', k: 50, p: 1 / 400 } };
+  const BEDS = [{ n: 6, cost: 0 }, { n: 9, cost: 150 }, { n: 12, cost: 1200 }, { n: 16, cost: 9000 }, { n: 20, cost: 60000 }];
+  // питомник строится за звёзды; каждая стройка даёт постоянный бонус
+  const BUILDS = [
+    { id: 'gate', name: 'Вывеска «Ранчо растений»', cost: 1, bonus: 'Покупатели находят питомник: урожай дороже на 10%', sell: .10, say: 'Теперь нас видно с дороги!' },
+    { id: 'greenhouse', name: 'Теплица', cost: 2, bonus: 'В тепле всё растёт на 20% быстрее', grow: .20, say: 'В теплице рассада растёт как на дрожжах.' },
+    { id: 'thujas', name: 'Ряды туй', cost: 2, bonus: 'Изумрудные ряды радуют глаз: урожай дороже ещё на 10%', sell: .10, say: 'Ряды туй — как на фото с коптера!' },
+    { id: 'pond', name: 'Пруд с мостиком', cost: 3, bonus: 'У воды урожай крупнее: крупный и гигантский — вдвое чаще', big: 1, say: 'Мостик над прудом — любимое место для фото.' },
+    { id: 'spruces', name: 'Голубые ели', cost: 3, bonus: 'За ёлками едут издалека: урожай дороже на 15%', sell: .15, say: 'Голубые ели — моя любовь.' },
+    { id: 'flowers', name: 'Цветник', cost: 3, bonus: 'Золотой и радужный урожай — вдвое чаще', mut: 1, say: 'Вот теперь у входа красиво!' },
+    { id: 'zoo', name: 'Контактный зоопарк', cost: 4, bonus: 'Приезжают семьями: урожай дороже на 20%', sell: .20, say: 'Козочки и кролики дома — дети счастливы.' },
+    { id: 'shop', name: 'Магазинчик', cost: 4, bonus: 'В каждом завозе на одно семечко больше, редкие семена — чаще', stock: 1, say: 'Магазинчик открыт!' },
+    { id: 'gazebo', name: 'Беседка и праздник', cost: 5, bonus: 'Питомник готов! Урожай дороже ещё на 25%', sell: .25, final: true, say: 'Мы построили настоящий питомник. Спасибо!' },
+  ];
+  const SHOP_SEC = 300, RAIN_EVERY = 480, RAIN_LEN = 90;
+  const RANKS = [[0, 'Новичок'], [500, 'Дачник'], [5000, 'Садовод'], [50000, 'Мастер сада'], [500000, 'Хозяин питомника'], [5000000, 'Легенда Медовки']];
+  function hash(a) { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+
+  class Game {
+    constructor(opts = {}) {
+      this.events = []; this.rng = opts.rng || Math.random;
+      this.s = opts.state || { v: 1, coins: 20, beds: new Array(6).fill(null), bedLv: 0, seeds: {}, basket: [], shop: { b: -1, bought: {} }, found: {}, earned: 0, sold: 0, harvested: 0, tut: 0, savedAt: 0, stars: 0, built: 0, order: null, orderN: 0 };
+      const s = this.s; if (s.stars == null) { s.stars = 0; s.built = 0; s.order = null; s.orderN = 0; }
+    }
+    emit(type, o = {}) { o.type = type; this.events.push(o); return o; }
+    drain() { const e = this.events; this.events = []; return e; }
+    seed(id) { return byId[id]; }
+    bonus() { const b = { sell: 0, grow: 0, big: 0, mut: 0, stock: 0 }; for (let i = 0; i < this.s.built; i++) for (const k in b) b[k] += BUILDS[i][k] || 0; return b; }
+    nextBuild() { return BUILDS[this.s.built] || null; }
+    build() {
+      const s = this.s, nb = this.nextBuild(); if (!nb) return { ok: false, reason: 'max' };
+      if (s.stars < nb.cost) return { ok: false, reason: 'stars', need: nb.cost - s.stars };
+      s.stars -= nb.cost; s.built++; this.emit('build', { build: nb, i: s.built - 1 });
+      return { ok: true };
+    }
+    // ---------- задания Жени: одно за раз, прогресс идёт сам ----------
+    newOrder() {
+      const s = this.s, n = s.orderN, script = [{ kind: 'harvest', id: 'strawberry', need: 3 }, { kind: 'earn', need: 150 }, { kind: 'harvest', id: 'chrys', need: 4 }, { kind: 'beds', need: 9 }, { kind: 'harvest', id: 'raspberry', need: 5 }];
+      let o = script[n];
+      if (o && o.kind === 'beds' && s.beds.length >= o.need) o = { kind: 'earn', need: 600 };
+      if (!o) {
+        const r = this.rng(), reach = SEEDS.filter(sd => sd.stock[0] >= 1 || s.seeds[sd.id] || s.beds.some(b => b && b.id === sd.id));
+        const rich = reach;
+        if (r < .5 && rich.length) { const sd = rich[Math.floor(this.rng() * rich.length)]; o = { kind: 'harvest', id: sd.id, need: sd.multi ? 6 + Math.floor(this.rng() * 5) : 3 + Math.floor(this.rng() * 4) }; }
+        else if (r < .8) { const t = Math.max(300, s.earned * .3), k = Math.pow(10, Math.max(1, Math.floor(Math.log10(t)) - 1)); o = { kind: 'earn', need: Math.round(t / k) * k }; }
+        else if (r < .9 && this.nextBeds()) o = { kind: 'beds', need: this.nextBeds().n };
+        else o = { kind: 'big', need: 2 + Math.floor(this.rng() * 3) };
+      }
+      s.order = Object.assign({ have: 0, stars: 1 }, o); s.orderN++;
+      if (o.kind === 'beds') s.order.have = s.beds.length;
+      this.emit('order', { order: s.order });
+    }
+    orderText(o) {
+      o = o || this.s.order; if (!o) return '';
+      if (o.kind === 'harvest') return `Собери: ${byId[o.id].name} × ${o.need}`;
+      if (o.kind === 'earn') return `Заработай ${o.need} монет`;
+      if (o.kind === 'beds') return `Расширь сад до ${o.need} грядок`;
+      return `Вырасти крупный урожай × ${o.need}`;
+    }
+    progress(kind, n, id) {
+      const o = this.s.order; if (!o || o.done || o.kind !== kind || (kind === 'harvest' && o.id !== id)) return;
+      o.have = kind === 'beds' ? n : o.have + n;
+      if (o.have >= o.need) { o.have = o.need; o.done = true; this.emit('order_done', { order: o }); }
+    }
+    claim() {
+      const s = this.s, o = s.order; if (!o || !o.done) return { ok: false };
+      s.stars += o.stars; s.order = null; this.emit('claim', { order: o });
+      this.newOrder();
+      return { ok: true };
+    }
+    // ---------- лавка: завоз одинаков для всех, меняется каждые 5 минут ----------
+    bucket(now) { return Math.floor(now / 1000 / SHOP_SEC); }
+    shopLeft(now) { return SHOP_SEC - Math.floor(now / 1000) % SHOP_SEC; }
+    stock(now) {
+      const b = this.bucket(now), s = this.s;
+      if (s.shop.b !== b) { const was = s.shop.b; s.shop = { b, bought: {} }; if (was >= 0) this.emit('restock', { rare: this.stockList(b).filter(x => x.n > 0 && 'elm'.includes(x.seed.rar)).map(x => x.seed) }); }
+      return this.stockList(b).map(x => Object.assign(x, { n: Math.max(0, x.n - (s.shop.bought[x.seed.id] || 0)) }));
+    }
+    stockList(b) {
+      return SEEDS.map((seed, i) => {
+        const [p, lo, hi] = seed.stock, r1 = hash(b * 131 + i * 17 + 7), r2 = hash(b * 977 + i * 31 + 3), sb = this.bonus().stock;
+        return { seed, n: r1 < p * (sb ? 1.5 : 1) ? lo + Math.floor(r2 * (hi - lo + 1)) + sb : 0 };
+      });
+    }
+    buy(id, now) {
+      const s = this.s, it = this.stock(now).find(x => x.seed.id === id);
+      if (!it) return { ok: false, reason: 'noseed' };
+      if (it.n < 1) return { ok: false, reason: 'stock' };
+      if (s.coins < it.seed.price) return { ok: false, reason: 'coins', need: it.seed.price - s.coins };
+      s.coins -= it.seed.price; s.shop.bought[id] = (s.shop.bought[id] || 0) + 1; s.seeds[id] = (s.seeds[id] || 0) + 1;
+      this.emit('buy', { seed: it.seed });
+      return { ok: true };
+    }
+    // ---------- дождь: растёт вдвое быстрее ----------
+    raining(now) { const t = Math.floor(now / 1000) % RAIN_EVERY; return t >= RAIN_EVERY - RAIN_LEN; }
+    rainLeft(now) { const t = Math.floor(now / 1000) % RAIN_EVERY; return this.raining(now) ? RAIN_EVERY - t : 0; }
+    // сколько «секунд роста» набежало с момента t0 (дождь считается за два)
+    grown(t0, now) {
+      if (now <= t0) return 0;
+      const a = t0 / 1000, b = now / 1000; let g = b - a;
+      // добавка за дождевые отрезки
+      const first = Math.floor(a / RAIN_EVERY), last = Math.floor(b / RAIN_EVERY);
+      for (let c = first; c <= last && c - first < 5000; c++) { const rs = c * RAIN_EVERY + RAIN_EVERY - RAIN_LEN, re = (c + 1) * RAIN_EVERY; g += Math.max(0, Math.min(b, re) - Math.max(a, rs)); }
+      return g;
+    }
+    // ---------- грядки ----------
+    plant(i, id, now) {
+      const s = this.s;
+      if (i < 0 || i >= s.beds.length) return { ok: false, reason: 'nobed' };
+      if (s.beds[i]) return { ok: false, reason: 'busy' };
+      if (!(s.seeds[id] > 0)) return { ok: false, reason: 'noseeds' };
+      s.seeds[id]--; if (!s.seeds[id]) delete s.seeds[id];
+      s.beds[i] = { id, t: now, n: 0 };
+      this.emit('plant', { i, seed: byId[id] });
+      return { ok: true };
+    }
+    // 0..1 — насколько вырос; ready — можно собирать
+    state(i, now) {
+      const b = this.s.beds[i]; if (!b) return null;
+      const sd = byId[b.id], need = (b.n > 0 && sd.multi ? sd.multi : sd.grow) / (1 + this.bonus().grow), g = this.grown(b.t, now);
+      const p = Math.min(1, g / need);
+      return { seed: sd, p, ready: p >= 1, left: Math.max(0, Math.ceil((need - g) / (this.raining(now) ? 2 : 1))), again: b.n > 0, size: b.n > 0 || !sd.multi ? (sd.multi ? 1 : p) : p };
+    }
+    harvest(i, now) {
+      const s = this.s, st = this.state(i, now);
+      if (!st) return { ok: false, reason: 'empty' };
+      if (!st.ready) return { ok: false, reason: 'growing', left: st.left };
+      const sd = st.seed, r = this.rng(), B = this.bonus(), mk = 1 + B.mut;
+      const mut = r < MUT.rainbow.p * mk ? 'rainbow' : r < (MUT.rainbow.p + MUT.gold.p) * mk ? 'gold' : null;
+      // размер: чаще обычный, иногда крупный
+      const z = this.rng(), size = z > 1 - 0.03 * (1 + B.big) ? 3 : z > 1 - 0.15 * (1 + B.big) ? 1.6 : 0.8 + this.rng() * 0.4;
+      const value = Math.round(sd.value * size * (mut ? MUT[mut].k : 1) * (1 + B.sell));
+      const item = { id: sd.id, value, mut, big: size >= 1.6 ? (size >= 3 ? 2 : 1) : 0 };
+      s.basket.push(item); s.harvested++;
+      if (sd.multi) { s.beds[i].t = now; s.beds[i].n++; } else s.beds[i] = null;
+      const key = sd.id + (mut ? '_' + mut : ''), isNew = !s.found[key]; s.found[key] = 1;
+      this.emit('harvest', { i, item, seed: sd, isNew, key });
+      this.progress('harvest', 1, sd.id); if (item.big || mut) this.progress('big', 1);
+      return { ok: true, item };
+    }
+    dig(i) { const s = this.s; if (!s.beds[i]) return { ok: false }; const sd = byId[s.beds[i].id]; s.beds[i] = null; this.emit('dig', { i, seed: sd }); return { ok: true }; }
+    basketValue() { return this.s.basket.reduce((a, x) => a + x.value, 0); }
+    sell() {
+      const s = this.s, n = s.basket.length; if (!n) return { ok: false, reason: 'empty' };
+      const sum = this.basketValue(), before = this.rank();
+      s.coins += sum; s.earned += sum; s.sold += n; s.basket = [];
+      this.emit('sell', { sum, n });
+      if (!s.order) this.newOrder(); else this.progress('earn', sum);
+      const after = this.rank(); if (after.i > before.i) this.emit('rank', { rank: after });
+      return { ok: true, sum };
+    }
+    nextBeds() { return BEDS[this.s.bedLv + 1] || null; }
+    buyBeds() {
+      const s = this.s, nx = this.nextBeds(); if (!nx) return { ok: false, reason: 'max' };
+      if (s.coins < nx.cost) return { ok: false, reason: 'coins', need: nx.cost - s.coins };
+      s.coins -= nx.cost; s.bedLv++; while (s.beds.length < nx.n) s.beds.push(null);
+      this.emit('beds', { n: nx.n }); this.progress('beds', nx.n);
+      return { ok: true };
+    }
+    rank() { let i = 0; RANKS.forEach((r, k) => { if (this.s.earned >= r[0]) i = k; }); return { i, name: RANKS[i][1], next: RANKS[i + 1] ? RANKS[i + 1][0] : null, from: RANKS[i][0] }; }
+    // игрок не может остаться ни с чем: если нет монет, семян, растений и урожая — Женя дарит клубнику
+    rescue() {
+      const s = this.s;
+      if (s.coins < 10 && !Object.keys(s.seeds).length && !s.beds.some(b => b) && !s.basket.length) { s.seeds.strawberry = 2; this.emit('rescue'); return true; }
+      return false;
+    }
+    album() { return SEEDS.map(sd => ({ seed: sd, base: !!this.s.found[sd.id], gold: !!this.s.found[sd.id + '_gold'], rainbow: !!this.s.found[sd.id + '_rainbow'] })); }
+    save(now) { this.s.savedAt = now; return JSON.stringify(this.s); }
+    static load(json, opts = {}) {
+      const st = JSON.parse(json); if (!st || st.v !== 1 || !Array.isArray(st.beds)) throw new Error('bad');
+      st.beds = st.beds.map(b => b && byId[b.id] ? b : null); for (const k in st.seeds) if (!byId[k]) delete st.seeds[k];
+      st.basket = (st.basket || []).filter(x => byId[x.id]);
+      return new Game(Object.assign({ state: st }, opts));
+    }
+  }
+  const api = { Game, SEEDS, RAR, MUT, BEDS, BUILDS, SHOP_SEC, RANKS };
+  if (typeof module !== 'undefined') module.exports = api; else root.Garden = api;
+})(this);
+
+</script>
+<script>
+/* Ранчо растений: Питомник после бури — ЗВУК. Всё синтезируется в браузере (Web Audio), без файлов.
+   Музыка — спокойная петля на пентатонике: мягкие аккорды, гитароподобные переборы, птицы. */
+(function (root) {
+  class Sound {
+    constructor() {
+      this.ctx = null; this.on = true;
+      this.vol = { music: 0.45, sfx: 0.8 };
+      try { const s = JSON.parse(localStorage.getItem('rancho_garden2_sound') || '{}'); Object.assign(this, { on: s.on !== false }); if (s.vol) this.vol = s.vol; } catch (e) { /* без настроек */ }
+    }
+    saveSettings() { try { localStorage.setItem('rancho_garden2_sound', JSON.stringify({ on: this.on, vol: this.vol })); } catch (e) { /* ничего */ } }
+    // звук разрешён браузером только после первого нажатия
+    unlock() {
+      // iOS после звонка оставляет звук «прерванным» — будим при любом не-рабочем состоянии
+      if (this.ctx) { if (this.ctx.state !== 'running' && !this.paused) this.ctx.resume().catch(() => {}); return; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination);
+      this.musicBus = this.ctx.createGain(); this.musicBus.connect(this.master);
+      this.sfxBus = this.ctx.createGain(); this.sfxBus.connect(this.master);
+      // мягкая «комната»
+      const conv = this.ctx.createConvolver(); conv.buffer = this.impulse(1.8); this.rev = this.ctx.createGain(); this.rev.gain.value = 0.25;
+      this.rev.connect(conv); conv.connect(this.master);
+      this.apply();
+      this.startMusic();
+    }
+    apply() {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      this.master.gain.setTargetAtTime(this.on ? 1 : 0, t, 0.05);
+      this.musicBus.gain.setTargetAtTime(this.vol.music * 0.5, t, 0.1);
+      this.sfxBus.gain.setTargetAtTime(this.vol.sfx, t, 0.05);
+    }
+    setOn(v) { this.on = v; this.apply(); this.saveSettings(); if (v && this._musicUrl) this.loadMusic(this._musicUrl); }
+    // вкладка скрыта — звук на паузу (и музыка не играет в фоне)
+    pause(v) { this.paused = v; if (!this.ctx) return; if (v) this.ctx.suspend().catch(() => {}); else this.ctx.resume().catch(() => {}); }
+    setVol(k, v) { this.vol[k] = v; this.apply(); this.saveSettings(); }
+    duck(sec = 1.2) { if (!this.ctx) return; const t = this.ctx.currentTime; this.musicBus.gain.setTargetAtTime(this.vol.music * 0.2, t, 0.05); this.musicBus.gain.setTargetAtTime(this.vol.music * 0.5, t + sec, 0.4); }
+    impulse(sec) {
+      const sr = this.ctx.sampleRate, n = Math.floor(sr * sec), b = this.ctx.createBuffer(2, n, sr);
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+      return b;
+    }
+    noiseBuf() {
+      if (this._noise) return this._noise;
+      const sr = this.ctx.sampleRate, b = this.ctx.createBuffer(1, sr, sr), d = b.getChannelData(0);
+      for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1;
+      return (this._noise = b);
+    }
+    // ---------- кирпичики ----------
+    tone(freq, t, dur, { type = 'sine', vol = 0.3, attack = 0.005, bus = this.sfxBus, slide = 0, rev = 0.3 } = {}) {
+      const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(bus); if (rev) { const r = c.createGain(); r.gain.value = rev; g.connect(r); r.connect(this.rev); }
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    noise(t, dur, { freq = 1200, q = 1, vol = 0.2, type = 'bandpass', slide = 0 } = {}) {
+      const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = this.noiseBuf(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
+      if (slide) f.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f); f.connect(g); g.connect(this.sfxBus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+    }
+    // ---------- звуки событий ----------
+    play(name) {
+      if (!this.ctx || !this.on) return;
+      const t = this.ctx.currentTime + 0.01;
+      switch (name) {
+        case 'tap': this.tone(880, t, 0.06, { type: 'triangle', vol: 0.12, rev: 0 }); break;
+        case 'queue': this.tone(660, t, 0.07, { type: 'triangle', vol: 0.1, rev: 0 }); this.tone(990, t + 0.04, 0.06, { type: 'triangle', vol: 0.08, rev: 0 }); break;
+        case 'clear': this.noise(t, 0.18, { freq: 900, q: 0.8, vol: 0.25, slide: 0.4 }); this.noise(t + 0.08, 0.12, { freq: 2400, q: 2, vol: 0.12 }); break;
+        case 'dig': this.noise(t, 0.12, { freq: 300, q: 1.5, vol: 0.3, type: 'lowpass' }); this.tone(140, t, 0.12, { vol: 0.2, slide: 0.6, rev: 0 }); break;
+        case 'plant': this.tone(392, t, 0.12, { type: 'triangle', vol: 0.18 }); this.tone(523, t + 0.08, 0.18, { type: 'triangle', vol: 0.18 }); this.noise(t, 0.1, { freq: 400, vol: 0.15, type: 'lowpass' }); break;
+        case 'water': for (let k = 0; k < 6; k++) this.tone(900 + Math.random() * 900, t + k * 0.05, 0.08, { vol: 0.07, slide: 1.6, rev: 0.4 }); this.noise(t, 0.45, { freq: 3000, q: 0.6, vol: 0.06 }); break;
+        case 'perfect': [784, 988, 1175, 1568].forEach((f, k) => this.tone(f, t + k * 0.06, 0.35, { type: 'sine', vol: 0.12, rev: 0.6 })); break;
+        case 'coin': this.tone(1318, t, 0.08, { type: 'square', vol: 0.05, rev: 0.2 }); this.tone(1976, t + 0.06, 0.25, { type: 'square', vol: 0.05, rev: 0.3 }); break;
+        case 'coins': for (let k = 0; k < 5; k++) { this.tone(1318 + k * 60, t + k * 0.05, 0.08, { type: 'square', vol: 0.04 }); this.tone(1976 + k * 60, t + k * 0.05 + 0.03, 0.2, { type: 'square', vol: 0.035 }); } break;
+        case 'harvest': this.tone(523, t, 0.1, { type: 'triangle', vol: 0.15 }); this.tone(659, t + 0.07, 0.1, { type: 'triangle', vol: 0.15 }); this.tone(784, t + 0.14, 0.2, { type: 'triangle', vol: 0.15 }); break;
+        case 'grow': this.tone(440, t, 0.4, { vol: 0.08, slide: 2, rev: 0.6 }); break;
+        case 'mature': [523, 659, 784, 1046].forEach((f, k) => this.tone(f, t + k * 0.09, 0.5, { type: 'triangle', vol: 0.12, rev: 0.6 })); break;
+        case 'quest': [659, 784, 988, 1318].forEach((f, k) => this.tone(f, t + k * 0.08, 0.4, { type: 'triangle', vol: 0.13, rev: 0.5 })); this.play('coins'); break;
+        case 'level': {
+          const seq = [523, 659, 784, 1046, 784, 1046, 1318];
+          seq.forEach((f, k) => this.tone(f, t + k * 0.11, 0.5, { type: 'triangle', vol: 0.15, rev: 0.6 }));
+          [262, 330, 392].forEach(f => this.tone(f, t + 0.66, 1.2, { type: 'sine', vol: 0.1, attack: 0.05, rev: 0.6 }));
+          this.duck(2); break;
+        }
+        case 'error': this.tone(220, t, 0.15, { type: 'triangle', vol: 0.12, slide: 0.8, rev: 0 }); break;
+        case 'open': this.noise(t, 0.2, { freq: 1500, q: 0.5, vol: 0.06, slide: 2 }); this.tone(587, t, 0.12, { type: 'sine', vol: 0.08 }); break;
+        case 'close': this.noise(t, 0.15, { freq: 2500, q: 0.5, vol: 0.05, slide: 0.5 }); break;
+        case 'step': this.noise(t, 0.05, { freq: 600 + Math.random() * 300, q: 1, vol: 0.05, type: 'lowpass' }); break;
+        case 'tick': this.tone(1700 + Math.random() * 400, t, 0.05, { type: 'square', vol: 0.03, rev: 0.1 }); break;
+        case 'pop': this.tone(500, t, 0.09, { type: 'sine', vol: 0.12, slide: 2.2, rev: 0.1 }); break;
+        case 'combo': { const n = Math.min(12, this._combo || 3); this.tone(523 * Math.pow(1.06, n), t, 0.12, { type: 'triangle', vol: 0.12, rev: 0.3 }); this.tone(784 * Math.pow(1.06, n), t + 0.05, 0.18, { type: 'triangle', vol: 0.1, rev: 0.4 }); break; }
+        case 'swish': this.noise(t, 0.12, { freq: 2200, q: 0.7, vol: 0.05, slide: 1.8 }); break;
+        case 'gift': [784, 988, 1175, 1568, 1976].forEach((f, k) => this.tone(f, t + k * 0.05, 0.4, { type: 'triangle', vol: 0.1, rev: 0.7 })); this.noise(t, 0.4, { freq: 6000, q: 0.5, vol: 0.05 }); break;
+        case 'chest': this.tone(196, t, 0.2, { type: 'triangle', vol: 0.2, slide: 0.7, rev: 0.2 }); [1046, 1318, 1568, 2093].forEach((f, k) => this.tone(f, t + 0.15 + k * 0.07, 0.5, { type: 'sine', vol: 0.11, rev: 0.7 })); this.play('coins'); break;
+        case 'peacock': this.tone(900, t, 0.25, { type: 'sawtooth', vol: 0.05, slide: 1.4, rev: 0.3 }); this.tone(1200, t + 0.28, 0.3, { type: 'sawtooth', vol: 0.05, slide: 0.7, rev: 0.3 }); break;
+        case 'order': this.tone(784, t, 0.15, { type: 'triangle', vol: 0.12 }); this.tone(1046, t + 0.1, 0.25, { type: 'triangle', vol: 0.12 }); break;
+        // слияние: чем выше уровень предмета, тем выше и ярче звук
+        case 'merge': { const k = Math.pow(1.122, (this._lv || 2) - 2); this.tone(392 * k, t, 0.1, { type: 'triangle', vol: 0.14, rev: 0.2 }); this.tone(587 * k, t + 0.05, 0.16, { type: 'triangle', vol: 0.13, rev: 0.4 }); this.tone(784 * k, t + 0.1, 0.28, { type: 'sine', vol: 0.1, rev: 0.6 }); if ((this._lv || 0) >= 5) this.play('perfect'); break; }
+        case 'spawn': this.tone(700 + Math.random() * 120, t, 0.08, { type: 'sine', vol: 0.1, slide: 1.8, rev: 0.15 }); this.noise(t, 0.08, { freq: 2500, q: 0.8, vol: 0.04, slide: 1.5 }); break;
+        case 'pick': this.tone(620, t, 0.05, { type: 'triangle', vol: 0.08, rev: 0 }); break;
+        case 'drop': this.tone(420, t, 0.06, { type: 'triangle', vol: 0.08, rev: 0, slide: 0.8 }); break;
+        case 'star': [1046, 1318, 1568].forEach((f, k) => this.tone(f, t + k * 0.06, 0.3, { type: 'sine', vol: 0.1, rev: 0.6 })); break;
+        case 'unbox': this.noise(t, 0.25, { freq: 700, q: 0.7, vol: 0.2, slide: 0.5 }); this.noise(t + 0.06, 0.15, { freq: 2600, q: 1.5, vol: 0.08 }); break;
+        case 'task': [523, 659, 784, 1046, 1318].forEach((f, k) => this.tone(f, t + k * 0.08, 0.5, { type: 'triangle', vol: 0.12, rev: 0.6 })); this.noise(t + 0.3, 0.6, { freq: 5000, q: 0.4, vol: 0.04 }); break;
+      }
+    }
+    // ---------- музыка ----------
+    // настоящая музыка (Suno через Syntx): грузится после старта, пока звучит процедурная
+    loadMusic(url) {
+      this._musicUrl = url;
+      if (this._musicReq || !this.ctx || !this.on) return; // при выключенном звуке файл не качаем
+      this._musicReq = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(buf => {
+        this.musicOn = false; clearTimeout(this.musicTimer);
+        const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const g = this.ctx.createGain(); g.gain.value = 0.0001; g.gain.setTargetAtTime(1.6, this.ctx.currentTime + 0.5, 1.2);
+        src.connect(g); g.connect(this.musicBus); src.start(this.ctx.currentTime + 0.5); this.track = src;
+      }).catch(() => { /* остаётся процедурная музыка */ });
+    }
+    startMusic() {
+      if (this.musicOn || this.track) return;
+      this.musicOn = true;
+      const c = this.ctx, bpm = 84, beat = 60 / bpm;
+      // C – Am – F – G, мелодия по пентатонике до мажора
+      const chords = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]];
+      const pent = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
+      let bar = 0, next = c.currentTime + 0.3;
+      const sched = () => {
+        if (!this.musicOn) return;
+        while (next < c.currentTime + 1.5) {
+          const ch = chords[bar % 4];
+          // мягкий аккорд
+          ch.forEach(f => this.tone(f / 2, next, beat * 4.2, { type: 'sine', vol: 0.05, attack: 0.4, bus: this.musicBus, rev: 0.5 }));
+          this.tone(ch[0] / 4, next, beat * 4, { type: 'triangle', vol: 0.06, attack: 0.05, bus: this.musicBus, rev: 0.2 });
+          // перебор
+          for (let k = 0; k < 8; k++) {
+            const f = ch[[0, 1, 2, 1, 0, 2, 1, 2][k]];
+            this.tone(f, next + k * beat / 2, beat * 0.9, { type: 'triangle', vol: 0.028, attack: 0.004, bus: this.musicBus, rev: 0.4 });
+          }
+          // редкая мелодия
+          if (bar % 2 === 1) for (let k = 0; k < 3; k++) if (Math.random() < 0.7) {
+            this.tone(pent[Math.floor(Math.random() * pent.length)], next + (k + 1) * beat, beat * 1.4, { type: 'sine', vol: 0.035, attack: 0.02, bus: this.musicBus, rev: 0.6 });
+          }
+          // птички
+          if (Math.random() < 0.35) { const tb = next + Math.random() * beat * 4; for (let k = 0; k < 3; k++) this.tone(2600 + Math.random() * 900, tb + k * 0.09, 0.07, { vol: 0.015, slide: 1.3, bus: this.musicBus, rev: 0.3 }); }
+          next += beat * 4; bar++;
+        }
+        this.musicTimer = setTimeout(sched, 400);
+      };
+      sched();
+    }
+  }
+  root.RanchoSound = new Sound();
+})(window);
+
+</script>
+<script>
+// «Сад Жени» — экран, касания, лавка, эффекты, сохранение
+(function () {
+  const { Game, SEEDS, RAR, MUT, BUILDS } = window.Garden, SND = window.RanchoSound;
+  const KEY = 'rancho_garden2_v1';
+  const $ = id => document.getElementById(id);
+  const pic = id => `p_${id}.webp`;
+  const params = new URLSearchParams(location.search);
+  const now = () => Date.now() + (window.__skew || 0);
+  const pick1 = a => a[Math.floor(Math.random() * a.length)];
+  const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+  const M = n => plural(n, 'монета', 'монеты', 'монет');
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + ' млн' : n >= 10000 ? Math.floor(n / 1000) + ' тыс' : String(n);
+  const tm = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : s + ' с';
+
+  // ---------- сохранение ----------
+  if (params.has('new')) try { localStorage.removeItem(KEY); } catch (e) { /* ничего */ }
+  let game;
+  try { const raw = localStorage.getItem(KEY); game = raw ? Game.load(raw) : null; } catch (e) { game = null; }
+  const fresh = !game; if (!game) game = new Game();
+  window.game = game;
+  const loadedAt = game.s.savedAt || 0;
+  let cloudT = 0;
+  function save(cloudNow) {
+    const j = game.save(Date.now());
+    try { localStorage.setItem(KEY, j); } catch (e) { /* ничего */ }
+    if (cloudNow || performance.now() - cloudT > 30000) { cloudT = performance.now(); cloudSave(j); }
+  }
+  const cloud = { doc: null, ready: false, last: '' };
+  async function cloudInit() {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      const timer = new Promise(r => setTimeout(() => r(null), 10000));
+      const db = await Promise.race([window.claude.use('db'), timer]);
+      const user = db && await Promise.race([window.claude.use('user'), timer]);
+      if (!db || !user) return;
+      const id = await user.id(); if (!id) return;
+      cloud.doc = db.collection('data/users/' + id).doc('garden2');
+      const snap = await Promise.race([cloud.doc.get(), timer]);
+      const r = snap && (snap.data ? (typeof snap.data === 'function' ? snap.data() : snap.data) : snap);
+      // облако берём, только если оно новее и игрок ещё ничего не успел сделать в этой сессии
+      if (r && r.json && r.savedAt > loadedAt + 2000 && !acted) { game = Game.load(r.json); window.game = game; cache.length = 0; renderAll(); toast('Загружен ваш сад из облака'); }
+    } catch (e) { cloud.doc = null; } finally { cloud.ready = true; }
+  }
+  async function cloudSave(json) {
+    if (!cloud.ready || !cloud.doc || json === cloud.last) return; cloud.last = json;
+    try { await cloud.doc.set({ json, savedAt: JSON.parse(json).savedAt }); } catch (e) { /* без облака */ }
+  }
+
+  // ---------- состояние экрана ----------
+  let sel = null, acted = false; // выбранное семя или 'shovel'
+  const garden = $('garden'), fx = $('fx');
+  const cache = [];
+  function layout() {
+    const n = game.s.beds.length + (game.nextBeds() ? 1 : 0);
+    const land = innerWidth > innerHeight && innerHeight <= 560;
+    const wrap = $('gardenWrap').getBoundingClientRect(); void land;
+    const W = wrap.width, H = wrap.height;
+    let best = { bed: 0, cols: 3 };
+    for (let cols = 2; cols <= 8; cols++) { const rows = Math.ceil(n / cols); const bed = Math.floor(Math.min((W - 10 - (cols - 1) * 6) / cols, (H - 12 - (rows - 1) * 2) / rows / 0.9)); if (bed > best.bed) best = { bed, cols }; }
+    garden.style.setProperty('--cols', best.cols); garden.style.setProperty('--bed', Math.max(30, Math.min(best.bed, 170)) + 'px');
+  }
+  function stage(st) { if (!st) return 'e'; if (st.ready) return 'r'; if (st.again) return 'a'; return st.p < 0.3 ? 's' : 'g'; }
+  function renderBeds(force) {
+    const s = game.s, t = now(), nx = game.nextBeds(), total = s.beds.length + (nx ? 1 : 0);
+    if (garden.children.length !== total) { garden.innerHTML = ''; cache.length = 0; for (let i = 0; i < total; i++) { const d = document.createElement('div'); d.className = 'bed'; d.dataset.i = i; garden.appendChild(d); } layout(); }
+    s.beds.forEach((b, i) => {
+      const el = garden.children[i], st = game.state(i, t), sg = stage(st), key = (b ? b.id : '') + sg + (sel && !b && sel !== 'shovel' ? 'c' : '') + (sel === 'shovel' && b ? 'd' : '');
+      if (force || cache[i] !== key) {
+        cache[i] = key;
+        el.className = 'bed' + (sg === 'r' ? ' ready' : b ? ' grow' : '') + (!b && sel && sel !== 'shovel' ? ' can' : '') + (b && sel === 'shovel' ? ' dig' : '');
+        if (!b) el.innerHTML = '';
+        else {
+          const sd = st.seed, img = sg === 's' ? 'sprout' : (sg === 'g' && sd.young) ? sd.young : sd.id;
+          const sc = sg === 's' ? 0.5 : sg === 'g' ? (sd.young ? 0.8 : 0.5 + st.p * 0.35) : sg === 'a' ? 0.88 : 1;
+          el.innerHTML = `<div class="pl" style="background-image:url(${pic(img)});transform:scale(${sc})"></div>${sd.multi ? '<div class="multi">∞</div>' : ''}${sg === 'r' ? '' : '<div class="tm"><i></i><b></b></div>'}`;
+        }
+      }
+      if (b && sg !== 'r') { const bar = el.querySelector('.tm'); if (bar) { bar.firstChild.style.width = Math.round(st.p * 100) + '%'; bar.lastChild.textContent = tm(st.left); if (sg === 'g' && !st.seed.young) el.firstChild.style.transform = `scale(${(0.5 + st.p * 0.35).toFixed(2)})`; } }
+    });
+    if (nx) { const el = garden.children[s.beds.length], ok = s.coins >= nx.cost, key = 'more' + ok + nx.cost; if (cache[s.beds.length] !== key) { cache[s.beds.length] = key; el.className = 'bed more' + (ok ? ' ok' : ''); el.innerHTML = `<span>+${nx.n - s.beds.length} грядки · ${fmt(nx.cost)}</span>`; } }
+  }
+  function renderSeeds() {
+    const s = game.s, ids = SEEDS.filter(sd => s.seeds[sd.id]).map(sd => sd.id);
+    if (sel && sel !== 'shovel' && !s.seeds[sel]) sel = ids[0] || null;
+    let html = ids.map(id => `<button class="sd ${sel === id ? 'sel' : ''}" data-id="${id}" style="--rc:${RAR[game.seed(id).rar].color}"><img src="${pic(id)}" alt=""><em>${s.seeds[id]}</em></button>`).join('');
+    if (!ids.length) html = `<div id="seedsEmpty">${s.beds.some(b => !b) ? 'Семян нет — загляни в лавку' : 'Все грядки заняты'}</div>`;
+    if (s.beds.some(b => b) && s.earned > 0) html += `<button class="sd tool ${sel === 'shovel' ? 'sel' : ''}" data-id="shovel" style="margin-left:auto"><img src="ui_trowel.webp" alt="Лопата"></button>`;
+    $('seeds').innerHTML = html;
+  }
+  function renderTop() {
+    const s = game.s, t = now();
+    $('coinN').textContent = fmt(s.coins); $('starN').textContent = s.stars; $('rankN').textContent = game.rank().name;
+    const o = s.order, oc = $('order'); oc.classList.toggle('hidden', !o);
+    if (o) { oc.classList.toggle('done', !!o.done); $('orderT').textContent = game.orderText(o); $('orderBar').style.width = Math.round(100 * Math.min(1, o.have / o.need)) + '%'; $('orderN').textContent = o.done ? 'Готово! Нажми — забери звезду' : `${fmt(o.have)} из ${fmt(o.need)}`; }
+    const nb = game.nextBuild(), nbtn = $('nurBtn'); nbtn.classList.toggle('hidden', !(s.orderN > 0)); nbtn.classList.toggle('hot', !!nb && s.stars >= nb.cost);
+    $('nurT').textContent = nb ? (s.stars >= nb.cost ? 'Можно строить!' : `построено ${s.built} из ${BUILDS.length}`) : 'построен целиком!'; $('sndBtn').classList.toggle('off', !SND.on);
+    const n = s.basket.length, sell = $('sellBtn'); sell.classList.toggle('empty', !n);
+    $('sellT').textContent = n ? `${n} шт. · +${fmt(game.basketValue())}` : 'корзина пуста';
+    $('shopT').textContent = 'завоз: ' + tm(game.shopLeft(t));
+    const rain = game.raining(t); $('rain').classList.toggle('hidden', !rain); $('rainFx').classList.toggle('hidden', !rain); if (rain) $('rainT').textContent = tm(game.rainLeft(t));
+    if (rain !== wasRain) { wasRain = rain; if (rain) { toast('Пошёл дождь — всё растёт вдвое быстрее!'); } }
+  }
+  let wasRain = false;
+  function renderAll() { renderBeds(true); renderSeeds(); renderTop(); guide(); }
+
+  // ---------- эффекты ----------
+  const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  function floatText(p, text, color, size) {
+    const f = document.createElement('div'); f.className = 'float'; f.textContent = text; if (color) f.style.color = color; if (size) f.style.fontSize = size + 'px';
+    f.style.left = p.x + 'px'; f.style.top = p.y + 'px'; fx.appendChild(f);
+    f.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-220%)', opacity: 0 }], { duration: 1400, easing: 'ease-out' }).onfinish = () => f.remove();
+  }
+  function fly(img, from, toEl, cls, n = 1) {
+    const to = center(toEl);
+    for (let k = 0; k < n; k++) {
+      const f = document.createElement('div'); f.className = 'flyer ' + (cls || ''); f.style.backgroundImage = `url(${img})`; f.style.left = from.x + 'px'; f.style.top = from.y + 'px'; fx.appendChild(f);
+      const mx = (from.x + to.x) / 2 + (Math.random() - .5) * 140, my = Math.min(from.y, to.y) - 60 - Math.random() * 40;
+      f.animate([{ transform: 'translate(0,0) scale(.8)' }, { transform: `translate(${mx - from.x}px,${my - from.y}px) scale(1.2)`, offset: .45 }, { transform: `translate(${to.x - from.x}px,${to.y - from.y}px) scale(.5)` }], { duration: 600 + k * 60, delay: k * 45, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => { f.remove(); if (k === n - 1) bump(toEl); };
+    }
+  }
+  function bump(el) { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 250 }); }
+  function sparks(p, n = 10) {
+    for (let k = 0; k < n; k++) { const s = document.createElement('div'); s.className = 'spark'; s.style.left = p.x + 'px'; s.style.top = p.y + 'px'; fx.appendChild(s);
+      const a = Math.random() * Math.PI * 2, d = 25 + Math.random() * 55; s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)`, opacity: 0 }], { duration: 500 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => s.remove(); }
+  }
+  function confetti() {
+    const cols = ['#ff7800', '#27ae60', '#ffd23f', '#e8392f', '#4fb3ff', '#ff8ac0'];
+    for (let k = 0; k < 70; k++) { const s = document.createElement('div'); s.style.cssText = `position:absolute;left:${Math.random() * 100}%;top:-12px;width:8px;height:12px;background:${pick1(cols)};border-radius:2px`; fx.appendChild(s);
+      s.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${(Math.random() - .5) * 200}px,${innerHeight + 40}px) rotate(${Math.random() * 720}deg)` }], { duration: 1500 + Math.random() * 1200, delay: Math.random() * 400 }).onfinish = () => s.remove(); }
+  }
+  function toast(text) { const box = $('toasts'); if ([...box.children].some(x => x.textContent === text)) return; const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; box.appendChild(t); setTimeout(() => t.remove(), 3100); while (box.children.length > 3) box.firstChild.remove(); }
+  let sayT = 0, sayLock = 0;
+  function say(text, hold = 0) { if (performance.now() < sayLock && !hold) return; const el = $('zhSay'); if (el.textContent === text) return; el.textContent = text; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); if (hold) sayLock = performance.now() + hold; }
+
+  // ---------- события игры ----------
+  function flush() {
+    acted = true;
+    for (const e of game.drain()) {
+      if (e.type === 'buy') { SND.play('coin'); sel = e.seed.id; }
+      if (e.type === 'order') { say('Новое задание: ' + game.orderText(e.order), 4500); Z.play('talk'); bump($('order')); }
+      if (e.type === 'order_done') { say('Задание выполнено! Забирай звезду', 6000); Z.play('happy'); SND.play('quest'); }
+      if (e.type === 'claim') { fly('ui_star.webp', center($('order')), $('starsBtn'), '', 3); SND.play('star'); confetti(); }
+      if (e.type === 'build') { SND.play('task'); confetti(); Z.play('happy', true); }
+      if (e.type === 'plant') { SND.play('plant'); const el = garden.children[e.i]; sparks(center(el), 5); }
+      if (e.type === 'harvest') {
+        const el = garden.children[e.i], p = center(el), it = e.item;
+        fly(pic(it.id), p, $('sellBtn'), it.mut || '');
+        if (it.mut) { const m = MUT[it.mut]; floatText(p, `${m.name}! ×${m.k}`, it.mut === 'gold' ? '#ffd23f' : '#ff9df0', 28); sparks(p, 24); confetti(); SND.play('level'); Z.play('wow', true); say(`Ого! ${m.name} урожай — стоит ${fmt(it.value)} ${M(it.value)}!`, 5000); }
+        else if (it.big) { floatText(p, it.big === 2 ? 'Гигант! +' + fmt(it.value) : 'Крупный! +' + fmt(it.value), '#bff6a0', 24); sparks(p, 10); SND.play('perfect'); if (it.big === 2) Z.play('wow'); else Z.joy(); }
+        else { floatText(p, '+' + fmt(it.value), '#fff'); SND.play('harvest'); }
+        if (e.isNew && game.s.earned > 0) toast(`Новое в альбоме: ${e.seed.name}${it.mut ? ' (' + MUT[it.mut].name.toLowerCase() + ')' : ''}`);
+      }
+      if (e.type === 'sell') { fly('ui_coin.webp', center($('sellBtn')), $('coins'), '', Math.min(10, 2 + e.n)); floatText(center($('sellBtn')), '+' + fmt(e.sum), '#ffe27a', 28); SND.play('coins'); Z.play('happy'); say(pick1(['Отличный урожай!', 'Покупатели довольны!', 'Беру всё!', 'Красота, спасибо!']) + ` +${fmt(e.sum)}`, 2500); }
+      if (e.type === 'rank') { confetti(); SND.play('level'); Z.play('happy', true); dialog('Новое звание!', `<img src="ui_star.webp" alt=""><div>Теперь ты — <b>${e.rank.name}</b>!</div>`, [{ text: 'Ура!', main: true }]); }
+      if (e.type === 'beds') { confetti(); SND.play('quest'); cache.length = 0; garden.innerHTML = ''; toast('Сад стал больше!'); }
+      if (e.type === 'dig') SND.play('dig');
+      if (e.type === 'rescue') { say('Держи две клубнички в подарок — сажай!', 5000); SND.play('gift'); }
+      if (e.type === 'restock') { SND.play('order'); toast(e.rare.length ? `Новый завоз! Редкость в лавке: ${e.rare.map(s => s.name).join(', ')}` : 'В лавку привезли новые семена'); if (!$('shop').classList.contains('hidden')) renderShop(); }
+    }
+    if (game.rescue()) return flush();
+    renderBeds(); renderSeeds(); renderTop(); guide(); save();
+  }
+
+  // ---------- Женя в окошке: видео-реакции ----------
+  const Z = (() => {
+    const idle = $('zhIdle'), act = $('zhAct'), win = $('zhWin'), urls = {}; let busy = false, started = false;
+    const load = name => fetch(`z_${name}.mp4`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { urls[name] = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); }).catch(() => { urls[name] = `z_${name}.mp4`; });
+    idle.muted = true; act.muted = true; idle.defaultMuted = true; act.defaultMuted = true;
+    // ролик показываем, только когда он реально пошёл; до этого в окошке — портрет Жени
+    idle.addEventListener('playing', () => idle.classList.add('on'));
+    idle.addEventListener('error', () => idle.classList.remove('on'));
+    const ready = load('idle').then(() => { idle.src = urls.idle; idle.load(); idle.play().catch(() => {}); });
+    ready.then(() => Promise.all(['happy', 'wow', 'talk'].map(load)));
+    act.addEventListener('ended', () => { act.classList.remove('on'); busy = false; });
+    act.addEventListener('error', () => { act.classList.remove('on'); busy = false; });
+    return {
+      start() { started = true; if (idle.paused && idle.src) idle.play().catch(() => {}); },
+      joy() { win.classList.remove('joy'); void win.offsetWidth; win.classList.add('joy'); },
+      play(name, force) {
+        this.joy();
+        if (!urls[name] || (busy && !force) || document.hidden) return;
+        busy = true; act.src = urls[name]; act.currentTime = 0; act.playbackRate = name === 'talk' ? 1.15 : 1.3;
+        const p = act.play(); if (p) p.then(() => act.classList.add('on')).catch(() => { busy = false; });
+      },
+    };
+  })();
+  window.__Z = Z;
+  addEventListener('pointerdown', () => Z.start(), true); addEventListener('touchend', () => Z.start(), true);
+  $('zhWin').addEventListener('click', () => { SND.unlock(); Z.start(); Z.play(pick1(['happy', 'talk'])); say(pick1(['Я Женя, хозяйка питомника «Ранчо растений»!', 'Приезжай к нам в Медовку — покажу настоящие ёлки.', 'Люблю, когда всё цветёт!', 'С ягод когда-то началось моё увлечение садом.']), 4000); });
+
+  // ---------- задания и питомник ----------
+  $('order').addEventListener('click', () => {
+    SND.unlock(); const o = game.s.order; if (!o) return;
+    if (o.done) { game.claim(); flush(); return; }
+    SND.play('tap');
+    toast(o.kind === 'harvest' ? `Посади и собери: ${game.seed(o.id).name}. Награда — звезда` : o.kind === 'earn' ? 'Продавай урожай — монеты считаются сами. Награда — звезда' : o.kind === 'beds' ? 'Купи новые грядки — они под брезентом' : 'Крупный урожай выпадает случайно — собирай больше!');
+  });
+  const OBJ = { gate: [46, 100, 30], greenhouse: [80, 51, 34], thujas: [29, 34, 36], pond: [22, 53, 38], spruces: [66, 35, 36], flowers: [19, 74, 34], zoo: [66, 75, 36], shop: [85, 92, 28], gazebo: [9, 97, 22] };
+  function renderNursery(fresh) {
+    const s = game.s, nb = game.nextBuild();
+    $('nurStars').textContent = s.stars; $('nurSub').textContent = `Построено ${s.built} из ${BUILDS.length} · звёзды дают задания Жени`;
+    let html = '';
+    BUILDS.slice(0, s.built).forEach((b, i) => { const [x, y, w] = OBJ[b.id]; html += `<div class="obj ${fresh && i === s.built - 1 ? 'new' : ''}" style="left:${x}%;top:${y}%;width:${w}%;z-index:${y}"><img src="s_obj_${b.id}.webp" alt=""></div>`; });
+    if (s.built >= BUILDS.length) html += `<div class="obj ${fresh ? 'new' : ''}" style="left:48%;top:61%;width:32%;z-index:61"><img src="s_obj_party.webp" alt=""></div>`;
+    if (nb) { const [x, y] = OBJ[nb.id]; html += `<div class="spot" style="left:${x}%;top:${y - 8}%">${s.stars >= nb.cost ? '★' : '?'}</div>`; }
+    $('sceneIn').innerHTML = html;
+    $('buildCard').innerHTML = nb ? `<b>${nb.name}</b><span>${nb.bonus}</span><button class="btn main ${s.stars >= nb.cost ? '' : 'off'}" id="buildBtn">Построить за ${nb.cost} <u></u></button>${s.stars >= nb.cost ? '' : `<span>Не хватает звёзд: ${nb.cost - s.stars}. Выполняй задания Жени.</span>`}`
+      : '<b>Питомник построен!</b><span>Таким он и должен быть. Приезжай посмотреть на настоящий — в деревню Медовку.</span>';
+    $('bonusList').innerHTML = BUILDS.slice(0, s.built).map(b => `<div>${b.name}: ${b.bonus.charAt(0).toLowerCase() + b.bonus.slice(1)}</div>`).join('');
+    guide();
+  }
+  function openNursery() { SND.unlock(); renderNursery(); $('nursery').classList.remove('hidden'); SND.play('open'); guide(); }
+  $('nurBtn').addEventListener('click', openNursery); $('starsBtn').addEventListener('click', openNursery);
+  $('buildCard').addEventListener('click', e => {
+    if (!e.target.closest('#buildBtn')) return;
+    const nb = game.nextBuild(), r = game.build();
+    if (!r.ok) { SND.play('error'); toast('Не хватает звёзд — выполняй задания Жени'); return; }
+    flush(); renderNursery(true);
+    setTimeout(() => dialog(nb.final ? 'Питомник построен!' : nb.name, `<img src="s_obj_${nb.id}.webp" alt=""><div>Женя: «${nb.say}»</div><div style="margin-top:6px;font-weight:800;color:#2f7d4a">${nb.bonus}</div>`, [{ text: 'Отлично!', main: true }]), 900);
+  });
+
+  // ---------- касания по саду ----------
+  function tapBed(i, swipe) {
+    const s = game.s, t = now();
+    if (i >= s.beds.length) { if (swipe) return; const r = game.buyBeds(); if (!r.ok && r.reason === 'coins') { toast(`Не хватает ${fmt(r.need)} ${M(r.need)}`); SND.play('error'); } flush(); return; }
+    const b = s.beds[i];
+    if (!b) {
+      if (sel && sel !== 'shovel') { game.plant(i, sel, t); flush(); }
+      else if (!swipe) { if (Object.keys(s.seeds).length) { sel = Object.keys(s.seeds)[0]; game.plant(i, sel, t); flush(); } else openShop(); }
+      return;
+    }
+    if (sel === 'shovel') { if (swipe) return; const sd = game.seed(b.id); dialog('Выкопать?', `<img src="${pic(sd.id)}" alt=""><div>${sd.name} исчезнет, грядка освободится.</div>`, [{ text: 'Оставить', main: true }, { text: 'Выкопать', fn: () => { game.dig(i); sel = null; flush(); } }]); return; }
+    const r = game.harvest(i, t);
+    if (r.ok) flush(); else if (!swipe && r.reason === 'growing') { const el = garden.children[i]; el.animate([{ transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'none' }], { duration: 220 }); toast(`${game.seed(b.id).name}: ещё ${tm(r.left)}`); SND.play('tap'); }
+  }
+  let downBed = -1, swiped = new Set();
+  const bedAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest && el.closest('.bed'); return b ? +b.dataset.i : -1; };
+  garden.addEventListener('pointerdown', e => { SND.unlock(); startMusic(); Z.start(); const i = bedAt(e); if (i < 0) return; downBed = i; swiped = new Set([i]); tapBed(i, false); });
+  // провести пальцем по грядкам — собрать или посадить подряд
+  garden.addEventListener('pointermove', e => { if (downBed < 0 || !(e.buttons || e.pointerType === 'touch')) return; const i = bedAt(e); if (i >= 0 && !swiped.has(i)) { swiped.add(i); tapBed(i, true); } });
+  addEventListener('pointerup', () => { downBed = -1; });
+  addEventListener('pointercancel', () => { downBed = -1; });
+  $('seeds').addEventListener('click', e => { const b = e.target.closest('.sd'); if (!b) return; sel = sel === b.dataset.id ? null : b.dataset.id; SND.play('tap'); renderSeeds(); renderBeds(true); guide(); });
+  $('sellBtn').addEventListener('click', () => { SND.unlock(); const r = game.sell(); if (!r.ok) { toast('Корзина пуста — собери урожай с грядок'); SND.play('error'); return; } flush(); });
+
+  // ---------- лавка ----------
+  function openShop() { SND.unlock(); startMusic(); Z.start(); renderShop(); $('shop').classList.remove('hidden'); SND.play('open'); guide(); }
+  $('shopBtn').addEventListener('click', openShop);
+  function renderShop() {
+    const s = game.s, t = now(), st = game.stock(t);
+    $('shopCoins').textContent = fmt(s.coins); $('shopT2').textContent = 'Новый завоз через ' + tm(game.shopLeft(t)) + ' — для всех одинаковый';
+    // показываем то, что есть, плюс ближайшее по цене, чего нет — чтобы было к чему стремиться
+    const maxSeen = Math.max(s.coins * 12, 400);
+    $('shopList').innerHTML = st.filter(x => x.n > 0 || x.seed.price <= maxSeen || s.found[x.seed.id]).map(x => {
+      const sd = x.seed, R = RAR[sd.rar], out = x.n < 1, poor = s.coins < sd.price;
+      return `<button class="card ${out ? 'out' : poor ? 'poor' : ''}" data-id="${sd.id}" style="--rc:${R.color}">${out ? '' : `<span class="left">×${x.n}</span>`}<img src="${pic(sd.id)}" alt=""><span class="rar">${R.name}</span><b>${sd.name}</b>
+        <span class="info">растёт ${tm(sd.grow)} · урожай ≈ ${fmt(sd.value)}${sd.multi ? `<br>∞ плодоносит снова каждые ${tm(sd.multi)}` : ''}</span><span class="buy">${out ? 'нет в завозе' : fmt(sd.price)}</span></button>`;
+    }).join('');
+    guide();
+  }
+  $('shopList').addEventListener('click', e => {
+    const c = e.target.closest('.card'); if (!c) return;
+    const r = game.buy(c.dataset.id, now());
+    if (!r.ok) { SND.play('error'); toast(r.reason === 'coins' ? `Не хватает ${fmt(r.need)} ${M(r.need)}` : 'Этих семян нет в завозе — жди следующего'); return; }
+    const sd = game.seed(c.dataset.id); fly(pic(sd.id), center(c), $('shopCoins'), '');
+    flush(); renderShop();
+    if (!game.s.earned && game.s.coins < 10) closeSheet('shop');
+  });
+  function closeSheet(id) { $(id).classList.add('hidden'); SND.play('close'); guide(); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
+  document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) closeSheet(s.id); }));
+
+  // ---------- альбом ----------
+  $('albumBtn').addEventListener('click', () => {
+    const s = game.s, rk = game.rank(), al = game.album(), open = al.reduce((a, x) => a + x.base + x.gold + x.rainbow, 0);
+    $('albumSub').textContent = `${rk.name} · заработано ${fmt(s.earned)}${rk.next ? ' из ' + fmt(rk.next) + ' до нового звания' : ''} · открыто ${open} из ${al.length * 3}`;
+    $('albumList').innerHTML = al.map(x => `<div class="card al ${x.base ? '' : 'unk'}" style="--rc:${RAR[x.seed.rar].color}"><img src="${pic(x.seed.id)}" alt=""><span class="rar">${RAR[x.seed.rar].name}</span><b>${x.base ? x.seed.name : '???'}</b><span class="info">${x.base ? x.seed.fact : 'Вырасти, чтобы узнать'}</span><span class="marks" style="grid-column:1/3"><span class="${x.gold ? 'on g' : ''}">Золотой</span><span class="${x.rainbow ? 'on r' : ''}">Радужный</span></span></div>`).join('');
+    $('album').classList.remove('hidden'); SND.play('open');
+  });
+
+  // ---------- окна ----------
+  function dialog(title, body, buttons) {
+    $('dlgTitle').textContent = title; $('dlgBody').innerHTML = body; const box = $('dlgBtns'); box.innerHTML = '';
+    for (const b of buttons) { const el = document.createElement('button'); el.className = 'btn' + (b.main ? ' main' : ''); el.textContent = b.text; el.addEventListener('click', () => { $('dlg').classList.add('hidden'); SND.play('close'); b.fn && b.fn(); guide(); }); box.appendChild(el); }
+    $('dlg').classList.remove('hidden'); SND.play('open'); guide();
+  }
+  $('helpBtn').addEventListener('click', () => dialog('Как играть', `<div class="steps"><div><b>1</b><span>Купи семена в лавке.</span></div><div><b>2</b><span>Нажми на грядку — посади. Растёт само, даже когда игра закрыта.</span></div><div><b>3</b><span>Собери урожай и продай Жене. На монеты бери семена подороже.</span></div><div><b>4</b><span>Выполняй задания Жени — получай звёзды и строй на них питомник. Каждая постройка даёт бонус навсегда.</span></div><div><b>★</b><span>Редкие семена бывают не в каждом завозе. Иногда вырастает золотой (×20) или радужный (×50) урожай!</span></div></div>`,
+    [{ text: 'Понятно', main: true }, { text: 'Начать заново', fn: () => dialog('Начать заново?', 'Сад, монеты и альбом пропадут.', [{ text: 'Нет, оставить', main: true }, { text: 'Да, заново', fn: () => { try { localStorage.removeItem(KEY); } catch (e) { /* ничего */ } game = new Game(); window.game = game; sel = null; cache.length = 0; garden.innerHTML = ''; renderAll(); save(true); } }]) }]));
+  $('sndBtn').addEventListener('click', () => { SND.setOn(!SND.on); renderTop(); if (SND.on) { SND.unlock(); startMusic(); } });
+  let music = false;
+  function startMusic() { if (music || !SND.on) return; music = true; SND.startMusic(); SND.loadMusic('music.mp3'); }
+
+  // ---------- подсказки Жени: всегда понятно, что делать дальше ----------
+  const hand = $('hand');
+  function point(el) { if (!el) { hand.classList.add('hidden'); return; } const r = el.getBoundingClientRect(); hand.style.left = (r.left + r.width * .5) + 'px'; hand.style.top = (r.top + r.height * .45) + 'px'; hand.classList.remove('hidden'); }
+  function guide() {
+    const s = game.s, t = now();
+    if (!$('dlg').classList.contains('hidden') || !$('album').classList.contains('hidden')) { point(null); return; }
+    if (!$('nursery').classList.contains('hidden')) { point(s.built === 0 ? $('buildBtn') && !$('buildBtn').classList.contains('off') ? $('buildBtn') : null : null); return; }
+    const shopOpen = !$('shop').classList.contains('hidden');
+    const ready = s.beds.findIndex((b, i) => b && game.state(i, t).ready), free = s.beds.findIndex(b => !b), seeds = Object.keys(s.seeds).length, growing = s.beds.some(b => b);
+    const first = s.earned === 0; // первый круг — ведём рукой
+    $('sellBtn').classList.toggle('hot', s.basket.length > 0 && ready < 0);
+    if (shopOpen) { point(first ? ($('shopList').querySelector('.card:not(.out):not(.poor)') || $('shop').querySelector('.btn.main')) : null); return; }
+    if (first) {
+      if (s.basket.length && ready < 0) { say('Продай урожай — нажми «Продать»'); point($('sellBtn')); }
+      else if (ready >= 0) { say('Клубника созрела! Нажми на неё'); point(garden.children[ready]); }
+      else if (seeds && free >= 0) { say('Нажми на грядку — посадим'); point(garden.children[free]); }
+      else if (growing) { say('Растёт… подожди чуть-чуть'); point(null); }
+      else { say('Привет! Я Женя. Купи семена в лавке'); point($('shopBtn')); }
+      return;
+    }
+    point(null);
+    const o = s.order, nb = game.nextBuild();
+    if (o && o.done) { say('Задание выполнено! Забирай звезду'); if (s.orderN <= 1) point($('order')); return; }
+    if (nb && s.stars >= nb.cost && s.built === 0) { say('У тебя звезда! Построим питомник?'); point($('nurBtn')); return; }
+    if (ready >= 0) say('Урожай созрел — собирай!');
+    else if (s.basket.length) say('Продай урожай — нажми «Продать»');
+    else if (seeds && free >= 0) say('Сажай семена на свободные грядки');
+    else if (free >= 0) say(s.coins >= 10 ? 'Есть свободные грядки — загляни в лавку' : 'Подождём урожая');
+    else { const nx = game.nextBeds(); say(nx && s.coins >= nx.cost ? 'Хватает на новые грядки!' : pick1(['Всё растёт. Скоро урожай!', 'Копи на редкие семена — они дороже продаются', 'Дождь ускоряет рост вдвое'])); }
+  }
+
+  // ---------- время ----------
+  let lastGuide = '';
+  setInterval(() => {
+    const t = now(); game.stock(t); if (game.events.length) flush();
+    renderBeds(); renderTop();
+    if (!$('shop').classList.contains('hidden')) { $('shopT2').textContent = 'Новый завоз через ' + tm(game.shopLeft(t)) + ' — для всех одинаковый'; }
+    const k = game.s.beds.map((b, i) => b && game.state(i, t).ready ? 1 : 0).join(''); if (k !== lastGuide) { if (k.replace(/0/g, '').length > lastGuide.replace(/0/g, '').length) SND.play('grow'); lastGuide = k; guide(); }
+  }, 250);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(true); SND.pause(true); } else { SND.pause(false); renderAll(); $('zhIdle').play().catch(() => {}); } });
+  addEventListener('pagehide', () => save(true));
+  addEventListener('resize', () => { layout(); guide(); });
+
+  // ---------- старт ----------
+  game.stock(now()); game.drain(); game.rescue(); game.drain();
+  renderAll();
+  if (!fresh) { const t = now(), n = game.s.beds.filter((b, i) => b && game.state(i, t).ready).length; if (n) setTimeout(() => toast(`Пока тебя не было, созрело: ${n}. Собирай!`), 600); }
+  setTimeout(() => { layout(); guide(); }, 300);
+  cloudInit();
+})();
+
+</script>
+</body>
+</html>
